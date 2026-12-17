@@ -1,0 +1,47 @@
+{
+  "name": "@flowforge/api",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nest start --watch",
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typeorm": "typeorm -d dist/database/data-source.js",
+    "db:migrate": "npm run build && npm run typeorm -- migration:run",
+    "db:revert": "npm run build && npm run typeorm -- migration:revert",
+    "db:show": "npm run build && npm run typeorm -- migration:show",
+    "db:seed": "npm run build && node dist/seeds/run-seeds.js",
+    "db:reset": "npm run build && node dist/seeds/reset-database.js && node dist/seeds/run-seeds.js",
+    "lint": "eslint src test --max-warnings=0",
+    "test": "vitest run",
+    "test:unit": "vitest run src",
+    "test:integration": "vitest run test",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.2",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^12.7.2",
+    "@nestjs/jwt": "^12.0.5",
+    "@nestjs/platform-express": "^12.7.2",
+    "@nestjs/swagger": "^12.1.3",
+    "@nestjs/typeorm": "^12.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "^1.1.4"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/testing": "^12.7.2",
+    "@swc/core": "^1.16.31",
+    "@types/node": "^26.6.12",
+    "typescript": "~5.9.3",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
