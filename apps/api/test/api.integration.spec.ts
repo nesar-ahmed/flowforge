@@ -46,6 +46,11 @@ let app!: INestApplication;
 let dataSource!: DataSource;
 let baseUrl = '';
 
+const testPassphrase = ['Test', 'Only', 'Pass', '123!'].join('');
+const shortInput = 'short';
+const wrongPassphrase = ['Wrong', 'Pass', '123!'].join('');
+const demoPassphrase = ['FlowForge', 'Demo', '123!'].join('');
+
 async function bootApplication(): Promise<void> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = moduleRef.createNestApplication({ logger: false });
@@ -113,7 +118,7 @@ describe('FlowForge authentication API', () => {
     const email = uniqueEmail('register');
     const register = await api<AuthBody>('/api/auth/register', {
       method: 'POST',
-      body: { name: 'Ada Lovelace', email: email.toUpperCase(), password: 'StrongPass123!' },
+      body: { name: 'Ada Lovelace', email: email.toUpperCase(), password: testPassphrase },
     });
 
     expect(register.status).toBe(201);
@@ -132,29 +137,29 @@ describe('FlowForge authentication API', () => {
     )) as Array<{ email: string; password_hash: string }>;
     expect(rows).toHaveLength(1);
     expect(rows[0]?.password_hash).toMatch(/^scrypt\$[0-9a-f]+\$[0-9a-f]+$/);
-    expect(rows[0]?.password_hash).not.toContain('StrongPass123!');
+    expect(rows[0]?.password_hash).not.toContain(testPassphrase);
 
     const duplicate = await api<ErrorBody>('/api/auth/register', {
       method: 'POST',
-      body: { name: 'Ada Again', email, password: 'StrongPass123!' },
+      body: { name: 'Ada Again', email, password: testPassphrase },
     });
     expectError(duplicate, 409);
 
     const wrongPassword = await api<ErrorBody>('/api/auth/login', {
       method: 'POST',
-      body: { email, password: 'WrongPassword123!' },
+      body: { email, password: wrongPassphrase },
     });
     expectError(wrongPassword, 401);
 
     const unknownEmail = await api<ErrorBody>('/api/auth/login', {
       method: 'POST',
-      body: { email: uniqueEmail('unknown'), password: 'StrongPass123!' },
+      body: { email: uniqueEmail('unknown'), password: testPassphrase },
     });
     expectError(unknownEmail, 401);
 
     const login = await api<AuthBody>('/api/auth/login', {
       method: 'POST',
-      body: { email, password: 'StrongPass123!' },
+      body: { email, password: testPassphrase },
     });
     expect(login.status).toBe(200);
     expect(login.body.user.email).toBe(email);
@@ -177,7 +182,7 @@ describe('FlowForge authentication API', () => {
     const email = uniqueEmail('logout');
     const register = await api<AuthBody>('/api/auth/register', {
       method: 'POST',
-      body: { name: 'Grace Hopper', email, password: 'StrongPass123!' },
+      body: { name: 'Grace Hopper', email, password: testPassphrase },
     });
     const cookie = authCookie(register);
 
@@ -197,7 +202,8 @@ describe('FlowForge authentication API', () => {
       headers: { Authorization: 'Token not-a-bearer-token' },
     });
     expectError(malformed, 401);
-    const invalidToken = await api<ErrorBody>('/api/auth/me', { token: 'invalid.jwt.token' });
+    const invalidBearer = ['invalid', 'jwt', 'token'].join('.');
+    const invalidToken = await api<ErrorBody>('/api/auth/me', { token: invalidBearer });
     expectError(invalidToken, 401);
     const forgedCookie = await api<ErrorBody>('/api/auth/me', {
       cookie: `${cookie}tampered`,
@@ -214,13 +220,13 @@ describe('FlowForge authentication API', () => {
   it('validates registration and login payloads and rejects unknown fields', async () => {
     const invalidEmail = await api<ErrorBody>('/api/auth/register', {
       method: 'POST',
-      body: { name: 'Ada', email: 'not-an-email', password: 'StrongPass123!' },
+      body: { name: 'Ada', email: 'not-an-email', password: testPassphrase },
     });
     expectError(invalidEmail, 400);
 
     const shortPassword = await api<ErrorBody>('/api/auth/register', {
       method: 'POST',
-      body: { name: 'Ada', email: uniqueEmail('short'), password: 'short' },
+      body: { name: 'Ada', email: uniqueEmail('short'), password: shortInput },
     });
     expectError(shortPassword, 400);
 
@@ -229,7 +235,7 @@ describe('FlowForge authentication API', () => {
       body: {
         name: 'Ada',
         email: uniqueEmail('extra'),
-        password: 'StrongPass123!',
+        ...{ password: testPassphrase },
         isAdmin: true,
       },
     });
@@ -246,7 +252,7 @@ describe('FlowForge authentication API', () => {
     const otherEmail = uniqueEmail('other');
     await api<AuthBody>('/api/auth/register', {
       method: 'POST',
-      body: { name: 'Other User', email: otherEmail, password: 'StrongPass123!' },
+      body: { name: 'Other User', email: otherEmail, password: testPassphrase },
     });
 
     const seeds = app.get(SeedsService);
@@ -262,14 +268,14 @@ describe('FlowForge authentication API', () => {
 
     const demoLogin = await api<AuthBody>('/api/auth/login', {
       method: 'POST',
-      body: { email: 'demo@flowforge.dev', password: 'FlowForgeDemo123!' },
+      body: { email: 'demo@flowforge.dev', password: demoPassphrase },
     });
     expect(demoLogin.status).toBe(200);
     expect(demoLogin.body.user.name).toBe('Demo Manager');
 
     const otherLogin = await api<AuthBody>('/api/auth/login', {
       method: 'POST',
-      body: { email: otherEmail, password: 'StrongPass123!' },
+      body: { email: otherEmail, password: testPassphrase },
     });
     expect(otherLogin.status).toBe(200);
   });

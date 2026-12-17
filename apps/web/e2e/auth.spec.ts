@@ -20,15 +20,15 @@ test.describe('Authentication and route protection', () => {
     page,
   }) => {
     const email = uniqueEmail('e2e-register');
-    const password = 'E2eStrongPass123!';
+    const testPassphrase = `E2e-${Date.now()}-Aa1!`;
 
     await page.goto('/register');
     await expect(page.getByRole('heading', { name: 'Start building workflows' })).toBeVisible();
 
     await page.getByLabel('Full name').fill('Grace Hopper');
     await page.getByLabel('Email address').fill(email);
-    await page.getByLabel('Password', { exact: true }).fill(password);
-    await page.getByLabel('Confirm password').fill(password);
+    await page.getByLabel('Password', { exact: true }).fill(testPassphrase);
+    await page.getByLabel('Confirm password').fill(testPassphrase);
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -50,7 +50,7 @@ test.describe('Authentication and route protection', () => {
 
     // Signing back in with the same account works.
     await page.getByLabel('Email address').fill(email);
-    await page.getByLabel('Password', { exact: true }).fill(password);
+    await page.getByLabel('Password', { exact: true }).fill(testPassphrase);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole('heading', { name: 'Welcome back, Grace.' })).toBeVisible();

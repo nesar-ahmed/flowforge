@@ -48,7 +48,7 @@ Use `npm run db:reset` to drop the schema, re-run migrations and seed.
 | `PORT`               | `4000`                                                      | API port                             |
 | `CORS_ORIGIN`        | `http://localhost:3000`                                     | Allowed browser origins              |
 | `SWAGGER_PATH`       | `docs`                                                      | Swagger UI path                      |
-| `DATABASE_URL`       | `postgresql://flowforge:flowforge@127.0.0.1:5432/flowforge` | PostgreSQL connection                |
+| `DATABASE_URL`       | `postgresql://127.0.0.1:5432/flowforge`                     | PostgreSQL connection (add local credentials) |
 | `JWT_SECRET`         | local development value                                     | Change in production                 |
 | `JWT_EXPIRES_IN`     | `86400`                                                     | Token/cookie lifetime in seconds     |
 | `COOKIE_SECURE`      | `false`                                                     | Set `true` over HTTPS                |
@@ -87,7 +87,7 @@ Use `npm run db:reset` to drop the schema, re-run migrations and seed.
 | `npm run format:check`     | Prettier check                                                           |
 | `npm run clean`            | Remove build output                                                      |
 
-Integration tests use `TEST_DATABASE_URL` or `postgresql://flowforge:flowforge@127.0.0.1:5432/flowforge_test` and apply migrations automatically. Playwright starts both apps if they are not already running.
+Integration tests use `TEST_DATABASE_URL` or `postgresql://127.0.0.1:5432/flowforge_test` and apply migrations automatically. Playwright starts both apps if they are not already running.
 
 ## Architecture
 

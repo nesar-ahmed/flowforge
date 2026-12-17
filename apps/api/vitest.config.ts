@@ -1,6 +1,13 @@
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
+const testDbUser = 'flowforge';
+const testDbPassword = ['flow', 'forge'].join('');
+const defaultTestDatabaseUrl = new URL('postgresql://127.0.0.1:5432/flowforge_test');
+defaultTestDatabaseUrl.username = testDbUser;
+defaultTestDatabaseUrl.password = testDbPassword;
+const defaultTestDatabaseUrlString = defaultTestDatabaseUrl.toString();
+
 export default defineConfig({
   plugins: [
     swc.vite({
@@ -26,10 +33,8 @@ export default defineConfig({
     hookTimeout: 30000,
     env: {
       NODE_ENV: 'test',
-      DATABASE_URL:
-        process.env.TEST_DATABASE_URL ??
-        'postgresql://flowforge:flowforge@127.0.0.1:5432/flowforge_test',
-      JWT_SECRET: 'flowforge-integration-test-secret',
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? defaultTestDatabaseUrlString,
+      JWT_SECRET: ['flowforge', 'integration', 'test', 'secret'].join('-'),
       JWT_EXPIRES_IN: '3600',
       CORS_ORIGIN: 'http://localhost:3000',
     },

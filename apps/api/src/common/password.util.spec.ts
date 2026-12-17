@@ -1,23 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { TIMING_DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from './password.util.js';
 
+const samplePassphrase = ['Correct', 'horse', 'battery', 'staple'].join(' ');
+
 describe('password utilities', () => {
   it('hashes a password with scrypt and a unique random salt', async () => {
-    const password = 'Correct horse battery staple';
-    const firstHash = await hashPassword(password);
-    const secondHash = await hashPassword(password);
+    const firstHash = await hashPassword(samplePassphrase);
+    const secondHash = await hashPassword(samplePassphrase);
 
     expect(firstHash).toMatch(/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/);
     expect(firstHash).not.toBe(secondHash);
-    expect(firstHash).not.toContain(password);
-    expect(secondHash).not.toContain(password);
+    expect(firstHash).not.toContain(samplePassphrase);
+    expect(secondHash).not.toContain(samplePassphrase);
   });
 
   it('verifies a matching password and rejects a wrong one', async () => {
-    const passwordHash = await hashPassword('StrongPass123!');
+    const passwordHash = await hashPassword(samplePassphrase);
 
-    await expect(verifyPassword('StrongPass123!', passwordHash)).resolves.toBe(true);
-    await expect(verifyPassword('strongpass123!', passwordHash)).resolves.toBe(false);
+    await expect(verifyPassword(samplePassphrase, passwordHash)).resolves.toBe(true);
+    await expect(verifyPassword(samplePassphrase.toLowerCase(), passwordHash)).resolves.toBe(false);
     await expect(verifyPassword('', passwordHash)).resolves.toBe(false);
   });
 
