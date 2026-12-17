@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules
+dist
+.next
+out
+coverage
+.turbo
+*.tsbuildinfo
+next-env.d.ts
+
+# Test artifacts
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+# Generated / local files
+package-lock.json
+apps/api/.env
+.env
+.env.*
+*.log

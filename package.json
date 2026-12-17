@@ -1,0 +1,52 @@
+{
+  "name": "flowforge",
+  "version": "0.2.0",
+  "private": true,
+  "description": "FlowForge — authentication and modern dashboard foundation for a workflow orchestration platform",
+  "license": "MIT",
+  "author": "Nesar Ahmed",
+  "packageManager": "npm@11.13.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=@flowforge/api",
+    "dev:web": "turbo run dev --filter=@flowforge/web",
+    "start:api": "turbo run build --filter=@flowforge/api && npm run start --workspace @flowforge/api",
+    "start:web": "turbo run build --filter=@flowforge/web && npm run start --workspace @flowforge/web",
+    "db:migrate": "npm run db:migrate --workspace @flowforge/api",
+    "db:revert": "npm run db:revert --workspace @flowforge/api",
+    "db:show": "npm run db:show --workspace @flowforge/api",
+    "db:seed": "npm run db:seed --workspace @flowforge/api",
+    "db:reset": "npm run db:reset --workspace @flowforge/api",
+    "lint": "turbo run lint && npm run lint:root",
+    "lint:root": "eslint playwright.config.ts eslint.config.mjs --max-warnings=0",
+    "lint:fix": "turbo run lint -- --fix && eslint playwright.config.ts eslint.config.mjs --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:unit": "turbo run test:unit",
+    "test:integration": "turbo run test:integration --filter=@flowforge/api",
+    "test:e2e": "playwright test",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
